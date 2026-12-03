@@ -800,6 +800,41 @@ html[data-theme="emerald"] #gC{background:radial-gradient(circle,rgba(150,230,19
 .gback:hover{transform:translateX(-3px) scale(1.08);box-shadow:var(--glass-shadow-hover)}
 .gback:active{transform:scale(.9)}
 
+/* ===== V10 : Emploi du temps calendaire, 6h-7h, 30min, Chrono Picker (iOS 27) ===== */
+.sc-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.sc-hd h2{margin:0;font-size:.98rem;text-align:center;flex:1;line-height:1.25}
+.sc-nav{display:flex;align-items:center;gap:6px}
+.sc-today{opacity:0;transform:scale(.9);pointer-events:none;transition:opacity .28s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1.2,.36,1),background .2s,border-color .2s}
+.sc-today.show{opacity:1;transform:none;pointer-events:auto}
+.sgrid-wrap{transition:opacity .24s cubic-bezier(.22,1,.36,1),transform .34s cubic-bezier(.22,1,.36,1),filter .24s;will-change:transform,opacity}
+.sgrid-wrap.outL{opacity:0;transform:translateX(-16px) scale(.985);filter:blur(4px)}
+.sgrid-wrap.outR{opacity:0;transform:translateX(16px) scale(.985);filter:blur(4px)}
+.sgrid-wrap.inR{animation:scInR .4s cubic-bezier(.22,1,.36,1) both}
+.sgrid-wrap.inL{animation:scInL .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes scInR{from{opacity:0;transform:translateX(18px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes scInL{from{opacity:0;transform:translateX(-18px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+button.dh{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;padding:5px 0}
+button.dh em{font-style:normal;font-size:.66rem;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums}
+button.dh.today{color:var(--tx);background:var(--card);box-shadow:inset 0 0 0 1px var(--glass-bd)}
+button.dh.today em{opacity:1;color:var(--violet)}
+.blk.half{padding:2px 6px;display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:.68rem}
+.blk.half small{margin-top:0;font-size:.58rem;opacity:.85;white-space:nowrap}
+.tblk.half{padding:4px 12px;flex-direction:row;align-items:center;justify-content:space-between}
+.tblk.half b{font-size:.86rem}
+.tblk.half small{margin-top:0}
+#bkDur{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#bkDur::-webkit-scrollbar{display:none}
+#bkDur button{padding:9px 4px;font-size:.82rem;white-space:nowrap}
+.sc-ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sc-ctrl .btn{padding:11px 10px;font-size:.86rem}
+#cSp .sp-menu button{padding:10px 14px}
+@media (max-width:520px){
+  button.dh{font-size:.6rem;padding:4px 0}
+  button.dh em{font-size:.56rem}
+  .blk.half{padding:1px 3px;font-size:.55rem}
+  .blk.half small{display:none}
+}
+
 /* ===== V9 : vue détaillée d'une semaine (cadran) ===== */
 .wv-dial{width:min(100%,320px);margin:14px auto 6px}
 .dial{width:100%;display:block;overflow:visible}
@@ -882,8 +917,11 @@ html[data-theme="emerald"] #gC{background:radial-gradient(circle,rgba(150,230,19
   <section id="chrono" class="on">
     <div class="card">
       <div class="big" id="cClock">00:00:00</div>
-      <label for="cSubj">Matière</label>
-      <input id="cSubj" list="subjList" placeholder="Ex : Maths" autocomplete="off">
+      <label id="cSubjLbl">Matière</label>
+      <div class="sp" id="cSp">
+        <button type="button" class="sp-btn" id="cSpBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cSubjLbl cSpTxt"><i class="sp-dot" id="cSpDot"></i><span id="cSpTxt">Choisir une matière</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="sp-menu" id="cSpMenu" role="listbox"></div>
+      </div>
       <div class="btns">
         <button class="btn" id="cToggle">Démarrer</button>
         <button class="btn stop" id="cStop">Terminer</button>
@@ -907,8 +945,22 @@ html[data-theme="emerald"] #gC{background:radial-gradient(circle,rgba(150,230,19
   <!-- EMPLOI DU TEMPS -->
   <section id="sched">
     <div class="card">
-      <div class="sgrid" id="sGrid"></div>
-      <div class="btns"><button class="btn ghost" id="sLess">Retirer une heure</button><button class="btn ghost" id="sMore">Ajouter une heure</button></div>
+      <div class="sc-hd">
+        <button class="mini" id="sPrev" aria-label="Semaine précédente">‹</button>
+        <h2 id="sWeekLab"></h2>
+        <div class="sc-nav">
+          <button class="mini sc-today" id="sToday">Semaine actuelle</button>
+          <button class="mini" id="sNext" aria-label="Semaine suivante">›</button>
+        </div>
+      </div>
+      <div class="sgrid-wrap" id="sGridWrap">
+        <div class="sgrid" id="sGrid"></div>
+      </div>
+      <div class="sc-ctrl">
+        <button class="btn ghost" id="sEarly">Afficher 6h–7h</button>
+        <button class="btn ghost" id="sLess">Retirer une heure</button>
+        <button class="btn ghost" id="sMore">Ajouter une heure</button>
+      </div>
       <div class="btns"><button class="btn stop" id="sReset">Réinitialiser l'emploi du temps</button></div>
     </div>
   </section>
@@ -1043,7 +1095,7 @@ html[data-theme="emerald"] #gC{background:radial-gradient(circle,rgba(150,230,19
 </div>
 
 <div class="modal" id="rs"><div class="sheet" role="dialog" aria-modal="true">
-  <h3>Tout supprimer ?</h3><p>Tous les créneaux de l'emploi du temps seront effacés.</p>
+  <h3 id="rsT">Tout supprimer ?</h3><p id="rsP">Tous les créneaux de l'emploi du temps seront effacés.</p>
   <div class="btns" style="margin-top:0"><button class="btn ghost" id="rsNo">Annuler</button><button class="btn stop" id="rsYes">Supprimer</button></div>
 </div></div>
 
@@ -1088,7 +1140,7 @@ html[data-theme="emerald"] #gC{background:radial-gradient(circle,rgba(150,230,19
     <div class="sp-menu" id="spMenu" role="listbox"></div>
   </div>
   <label style="margin-top:12px">Durée</label>
-  <div class="seg" id="bkDur"><button data-n="1">1 h</button><button data-n="2">2 h</button><button data-n="4">4 h</button></div>
+  <div class="seg" id="bkDur"><button data-n="0.5">30 min</button><button data-n="1">1 h</button><button data-n="2">2 h</button><button data-n="3">3 h</button><button data-n="4">4 h</button><button data-n="5">5 h</button></div>
   <div class="btns"><button class="btn stop" id="bkDel">Supprimer</button><button class="btn" id="bkSave">Enregistrer</button></div>
 </div></div>
 
@@ -1222,7 +1274,7 @@ async function initCloudSync() {
       }
     }
     sessions = store.get('focus_sessions', []);
-    sched = store.get('focus_sched', {end:18, blocks:[]});
+    sched = store.get('focus_sched', {start:8, end:21, blocks:[]});
     goals = store.get('focus_goals', []);
     F.wins = store.get('focus_flowwins', 0);
     
@@ -1325,8 +1377,38 @@ $('#nav').addEventListener('click', e => {
 
 /* ---------- Chrono ---------- */
 const cElapsed = () => Math.floor((chrono.acc + (chrono.running ? Date.now()-chrono.start : 0))/1000);
-$('#cSubj').value = chrono.subj || '';
-$('#cSubj').addEventListener('input', e => { chrono.subj = e.target.value; store.set('focus_chrono', chrono); });
+const C_SUBJ = [
+  {k:'phys', n:'Physique', c:'sc-phys'},
+  {k:'svt',  n:'SVT',      c:'sc-svt'},
+  {k:'math', n:'Maths',    c:'sc-math'},
+  {k:'es',   n:'ES',       c:'sc-es'},
+  {k:'eng',  n:'Anglais',  c:'sc-eng'},
+  {k:'ger',  n:'Allemand', c:'sc-ger'},
+  {k:'hist', n:'Histoire', c:'sc-hist'}
+];
+$('#cSpMenu').innerHTML = '<div>'+C_SUBJ.map((s,i) => '<button type="button" role="option" data-k="'+s.k+'" style="--i:'+i+'"><i class="sp-dot '+s.c+'"></i>'+s.n+'</button>').join('')+'</div>';
+function cSpOpen(v){ $('#cSp').classList.toggle('open', v); $('#cSpBtn').setAttribute('aria-expanded', v ? 'true' : 'false'); }
+function setChronoSubj(val, persist){
+  const raw = String(val || '').trim();
+  const found = C_SUBJ.find(s => s.k === raw || s.n.toLowerCase() === raw.toLowerCase());
+  const label = found ? found.n : raw;
+  chrono.subj = label;
+  $('#cSpTxt').textContent = label || 'Choisir une matière';
+  $('#cSpDot').className = 'sp-dot'+(found ? ' '+found.c : '');
+  $('#cSpBtn').classList.toggle('set', !!label);
+  document.querySelectorAll('#cSpMenu button').forEach(b => b.classList.toggle('on', !!found && b.dataset.k === found.k));
+  if(persist) store.set('focus_chrono', chrono);
+}
+setChronoSubj(chrono.subj || '', false);
+$('#cSpBtn').onclick = e => { e.stopPropagation(); cSpOpen(!$('#cSp').classList.contains('open')); };
+$('#cSpMenu').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const s = C_SUBJ.find(x => x.k === b.dataset.k);
+  setChronoSubj(s ? s.n : '', true);
+  cSpOpen(false);
+});
+document.addEventListener('click', e => { if(!e.target.closest('#cSp')) cSpOpen(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') cSpOpen(false); });
 let chronoFsActive = false;
 const CH_PH = [[0,'Éveil'],[600,'Immersion'],[1500,'Flux'],[3000,'Deep work'],[5400,'Zénith']];
 const chPhase = s => { let i = 0; CH_PH.forEach((p,k) => { if(s >= p[0]) i = k; }); return i; };
@@ -1621,33 +1703,115 @@ function closeM(id){ $(id).classList.remove('open'); }
 ['#bk','#q','#gm'].forEach(id => $(id).addEventListener('click', e => { if(e.target === $(id)) closeM(id); }));
 
 /* ---------- Emploi du temps ---------- */
-let sched = store.get('focus_sched', {end:21, blocks:[]});
+let sched = store.get('focus_sched', {start:8, end:21, blocks:[]});
+if(!sched || typeof sched !== 'object') sched = {start:8, end:21, blocks:[]};
+if(!Array.isArray(sched.blocks)) sched.blocks = [];
+if(sched.start !== 6 && sched.start !== 8) sched.start = 8;
 if(!sched.end || sched.end < 21) sched.end = 21;
 const DAYS5 = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'], DAYS5L = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const MONTHS_SC = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const saveSched = () => store.set('focus_sched', sched);
+let scMon = mondayOf(new Date());
 let bkCur = null;
-function renderSched(){
+
+function scWeekKey(mon){ return dkey(mon || scMon); }
+function scDayKey(dayIdx, mon){ return dkey(addDays(mon || scMon, dayIdx)); }
+function scBlocksForWeek(mon){
+  const wk = scWeekKey(mon), curWk = dkey(mondayOf(new Date()));
+  return sched.blocks.filter(b => b.week ? b.week === wk : wk === curWk);
+}
+function scWeekTitle(mon){
+  const a = mon, b = addDays(mon, 6), y = b.getFullYear();
+  return a.getMonth() === b.getMonth()
+    ? 'Semaine du '+a.getDate()+' au '+b.getDate()+' '+MONTHS_SC[b.getMonth()]+' '+y
+    : a.getDate()+' '+MONTHS_SC[a.getMonth()]+' – '+b.getDate()+' '+MONTHS_SC[b.getMonth()]+' '+y;
+}
+function fmtHourDec(h){
+  const hi = Math.floor(h), mins = Math.round((h - hi) * 60);
+  return pad(hi % 24)+'h'+(mins ? pad(mins) : '');
+}
+function fmtDurDec(d){
+  if(d === 0.5) return '30 min';
+  return (Number.isInteger(d) ? d : String(d).replace('.',','))+' h';
+}
+
+function renderSched(dir){
+  if(sched.start !== 6 && sched.start !== 8) sched.start = 8;
   if(!sched.end || sched.end < 21) sched.end = 21;
-  const n = sched.end - 8;
-  const g = $('#sGrid');
-  g.style.gridTemplateRows = '30px repeat('+n+',56px)';
-  let h = '<div style="grid-row:1;grid-column:1"></div>' + DAYS5.map((d,i) => '<button class="dh" data-dd="'+i+'" aria-label="Voir '+DAYS5L[i]+'" style="grid-row:1;grid-column:'+(i+2)+'">'+d+'</button>').join('');
+  const wkBlocks = scBlocksForWeek(scMon);
+  if(wkBlocks.some(b => b.start < 8) && sched.start > 6) sched.start = 6;
+  const maxEnd = wkBlocks.reduce((m,b) => Math.max(m, Math.ceil(b.start + b.dur)), 21);
+  if(maxEnd > sched.end) sched.end = Math.min(24, maxEnd);
+
+  const st = sched.start, n = sched.end - st;
+  const g = $('#sGrid'), wrap = $('#sGridWrap');
+  const todayStr = dkey(new Date()), curMonStr = dkey(mondayOf(new Date())), viewMonStr = scWeekKey(scMon);
+
+  $('#sWeekLab').textContent = scWeekTitle(scMon);
+  $('#sToday').classList.toggle('show', viewMonStr !== curMonStr);
+
+  g.style.gridTemplateRows = '38px repeat('+n+',56px)';
+  let h = '<div style="grid-row:1;grid-column:1"></div>' + DAYS5.map((d,i) => {
+    const dt = addDays(scMon, i), dk = dkey(dt), isToday = dk === todayStr;
+    return '<button class="dh'+(isToday ? ' today' : '')+'" data-dd="'+i+'" aria-label="Voir '+DAYS5L[i]+' '+dt.getDate()+' '+MONTHS_SC[dt.getMonth()]+'" style="grid-row:1;grid-column:'+(i+2)+'"><span>'+d+'</span><em>'+pad(dt.getDate())+'/'+pad(dt.getMonth()+1)+'</em></button>';
+  }).join('');
+
   for(let i=0;i<n;i++){
-    h += '<div class="hl" style="grid-row:'+(i+2)+';grid-column:1">'+pad(8+i)+'h</div>';
-    for(let d=0;d<7;d++) h += '<button class="cell" aria-label="'+DAYS5L[d]+' '+(8+i)+'h" data-day="'+d+'" data-h="'+(8+i)+'" style="grid-row:'+(i+2)+';grid-column:'+(d+2)+'"></button>';
+    const hr = st + i;
+    h += '<div class="hl" style="grid-row:'+(i+2)+';grid-column:1">'+pad(hr)+'h</div>';
+    for(let d=0;d<7;d++) h += '<button class="cell" aria-label="'+DAYS5L[d]+' '+hr+'h" data-day="'+d+'" data-h="'+hr+'" style="grid-row:'+(i+2)+';grid-column:'+(d+2)+'"></button>';
   }
-  sched.blocks.forEach(b => {
-    h += '<button class="blk '+bcls(b)+'" data-id="'+b.id+'" style="grid-row:'+(b.start-8+2)+' / span '+b.dur+';grid-column:'+(b.day+2)+'">'+blab(b)+'<small>'+pad(b.start)+'h–'+pad((b.start+b.dur)%24)+'h</small></button>';
+
+  wkBlocks.forEach(b => {
+    const rowStart = (b.start - st) + 2;
+    const isHalf = b.dur === 0.5;
+    const endH = b.start + b.dur;
+    const stylePos = isHalf
+      ? 'grid-row:'+Math.floor(rowStart)+' / span 1;height:50%;align-self:'+(b.start % 1 === 0.5 ? 'end' : 'start')+';'
+      : 'grid-row:'+rowStart+' / span '+b.dur+';';
+    h += '<button class="blk '+bcls(b)+(isHalf ? ' half' : '')+'" data-id="'+b.id+'" style="'+stylePos+'grid-column:'+(b.day+2)+'">'+blab(b)+'<small>'+fmtHourDec(b.start)+'–'+fmtHourDec(endH)+'</small></button>';
   });
-  g.innerHTML = h;
+
+  if(dir && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+    wrap.classList.remove('inR','inL');
+    wrap.classList.add(dir > 0 ? 'outL' : 'outR');
+    setTimeout(() => {
+      g.innerHTML = h;
+      wrap.classList.remove('outL','outR');
+      void wrap.offsetWidth;
+      wrap.classList.add(dir > 0 ? 'inR' : 'inL');
+      setTimeout(() => wrap.classList.remove('inR','inL'), 420);
+    }, 150);
+  } else {
+    g.innerHTML = h;
+  }
+
+  const canHideEarly = sched.start === 6 && sched.blocks.every(b => b.start >= 8);
+  $('#sEarly').style.display = (sched.start === 8 || canHideEarly) ? '' : 'none';
+  $('#sEarly').textContent = sched.start === 8 ? 'Afficher 6h–7h' : 'Masquer 6h–7h';
+
   $('#sMore').style.display = sched.end < 24 ? '' : 'none';
   $('#sMore').textContent = 'Ajouter '+pad(sched.end)+'h–'+pad((sched.end+1)%24)+'h';
-  $('#sLess').style.display = (sched.end > 21 && sched.blocks.every(b => b.start+b.dur <= sched.end-1)) ? '' : 'none';
-  $('#sReset').disabled = !sched.blocks.length;
+  $('#sLess').style.display = (sched.end > 21 && sched.blocks.every(b => b.start + b.dur <= sched.end - 1)) ? '' : 'none';
+  $('#sReset').disabled = !wkBlocks.length;
   if(sdDay !== null && $('#sd').classList.contains('open')) renderSd();
 }
+
+$('#sPrev').onclick = () => { scMon = addDays(scMon, -7); renderSched(-1); };
+$('#sNext').onclick = () => { scMon = addDays(scMon, 7); renderSched(1); };
+$('#sToday').onclick = () => {
+  const target = mondayOf(new Date());
+  const dir = target > scMon ? 1 : (target < scMon ? -1 : 0);
+  scMon = target;
+  renderSched(dir);
+};
+$('#sEarly').onclick = () => {
+  if(sched.start === 8){ sched.start = 6; saveSched(); renderSched(); }
+  else if(sched.blocks.every(b => b.start >= 8)){ sched.start = 8; saveSched(); renderSched(); }
+};
 $('#sMore').onclick = () => { if(sched.end < 24){ sched.end++; saveSched(); renderSched(); } };
 $('#sLess').onclick = () => { if(sched.end > 21){ sched.end--; saveSched(); renderSched(); } };
+
 const SUBJ = [
   {k:'phys', n:'Physique', s:'Phys', c:'sc-phys'},
   {k:'svt',  n:'SVT',      s:'SVT', c:'sc-svt'},
@@ -1679,19 +1843,27 @@ $('#spMenu').addEventListener('click', e => {
 });
 function openBlock(x){
   bkCur = x;
+  if(!bkCur.week) bkCur.week = scWeekKey(scMon);
+  const dt = addDays(keyDate(bkCur.week), x.day);
   $('#bkH').textContent = x.isNew ? 'Nouveau créneau' : 'Modifier le créneau';
-  $('#bkSub').textContent = DAYS5L[x.day]+' · à partir de '+pad(x.start)+'h';
+  $('#bkSub').textContent = DAYS5L[x.day]+' '+dt.getDate()+' '+MONTHS_SC[dt.getMonth()]+' · à partir de '+fmtHourDec(x.start);
   setSubj(subjOf(x));
   document.querySelectorAll('#bkDur button').forEach(b => b.classList.toggle('on', +b.dataset.n === x.dur));
   $('#bkDel').style.display = x.isNew ? 'none' : '';
   spOpen(false);
   openM('#bk');
-  if(x.isNew) setTimeout(() => { if($('#bk').classList.contains('open') && bkCur === x) spOpen(true); }, 380);
+  if(x.isNew) setTimeout(() => { if($('#bk').classList.contains('open') && bkCur === x) spOpen(true); }, 340);
 }
 $('#sGrid').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.id){ const x = sched.blocks.find(k => String(k.id) === b.dataset.id); if(x) openBlock({...x}); }
-  else if(b.dataset.day !== undefined) openBlock({day:+b.dataset.day, start:+b.dataset.h, dur:1, title:'', color:'sc-phys', subj:null, isNew:true});
+  else if(b.dataset.day !== undefined){
+    const day = +b.dataset.day, hr = +b.dataset.h, wk = scWeekKey(scMon);
+    const wkBlocks = scBlocksForWeek(scMon);
+    const hasTopHalf = wkBlocks.some(k => k.day === day && k.start === hr && k.dur === 0.5);
+    const startH = hasTopHalf ? hr + 0.5 : hr;
+    openBlock({week:wk, day, start:startH, dur:1, title:'', color:'sc-phys', subj:null, isNew:true});
+  }
 });
 $('#bkDur').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
@@ -1702,9 +1874,13 @@ $('#bkSave').onclick = () => {
   const x = bkCur, s = SUBJ.find(q => q.k === x.subj);
   if(!s){ toast('Choisis une matière'); spOpen(true); return; }
   x.title = s.n; x.color = s.c;
+  if(!x.week) x.week = scWeekKey(scMon);
   if(x.start + x.dur > 24){ toast('Dépasse minuit'); return; }
-  if(sched.blocks.some(k => k.id !== x.id && k.day === x.day && k.start < x.start+x.dur && x.start < k.start+k.dur)){ toast('Créneau déjà occupé'); return; }
-  if(x.start + x.dur > sched.end) sched.end = x.start + x.dur;
+  const curWk = dkey(mondayOf(new Date()));
+  const sameWeekBlocks = sched.blocks.filter(k => (k.week || curWk) === x.week);
+  if(sameWeekBlocks.some(k => k.id !== x.id && k.day === x.day && k.start < x.start + x.dur && x.start < k.start + k.dur)){ toast('Créneau déjà occupé'); return; }
+  if(x.start < 8 && sched.start > 6) sched.start = 6;
+  if(Math.ceil(x.start + x.dur) > sched.end) sched.end = Math.ceil(x.start + x.dur);
   if(x.isNew){ x.id = Date.now()+Math.random(); delete x.isNew; sched.blocks.push(x); }
   else Object.assign(sched.blocks.find(k => k.id === x.id), x);
   saveSched(); closeM('#bk'); renderSched();
@@ -2046,23 +2222,33 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDay(); }
 addEventListener('resize', () => { if($('#dv').classList.contains('full')) dvBox(dvTarget()); });
 
 /* ---------- Emploi du temps : vue d'un jour + réinitialisation ---------- */
-var sdDay = null, sdFrom = null;
+var sdDay = null, sdFrom = null, rsTargetDay = null;
 const sdTarget = () => { const w = Math.min(560, innerWidth-24), h = Math.min(innerHeight*.9, 780); return {l:(innerWidth-w)/2, t:(innerHeight-h)/2, w, h}; };
 function sdBox(r){ const p = $('#sdp'); p.style.left = r.l+'px'; p.style.top = r.t+'px'; p.style.width = r.w+'px'; p.style.height = r.h+'px'; }
 function sdContent(d){
-  const bl = sched.blocks.filter(b => b.day === d).sort((a,b) => a.start-b.start);
-  const tot = bl.reduce((a,b) => a+b.dur, 0), n = sched.end-8;
-  let h = '<small class="dsub">Emploi du temps</small><div class="big dbig">'+DAYS5L[d]+'</div>';
-  h += '<p class="dmeta">'+bl.length+' créneau'+(bl.length > 1 ? 'x' : '')+' · '+tot+' h planifiée'+(tot > 1 ? 's' : '')+'</p>';
+  const wkBlocks = scBlocksForWeek(scMon);
+  const bl = wkBlocks.filter(b => b.day === d).sort((a,b) => a.start-b.start);
+  const tot = bl.reduce((a,b) => a+b.dur, 0), st = sched.start, n = sched.end - st;
+  const dt = addDays(scMon, d);
+  let h = '<small class="dsub">Emploi du temps · '+dt.getDate()+' '+MONTHS_L[dt.getMonth()]+' '+dt.getFullYear()+'</small><div class="big dbig">'+DAYS5L[d]+'</div>';
+  h += '<p class="dmeta">'+bl.length+' créneau'+(bl.length > 1 ? 'x' : '')+' · '+fmtDurDec(tot)+' planifiée'+(tot > 1 ? 's' : '')+'</p>';
   h += '<div class="tl" style="grid-template-rows:repeat('+n+',64px)">';
   for(let i=0;i<n;i++){
-    h += '<div class="hl" style="grid-row:'+(i+1)+';grid-column:1">'+pad(8+i)+'h</div>';
-    h += '<button class="tcell" aria-label="Ajouter à '+(8+i)+'h" data-h="'+(8+i)+'" style="grid-row:'+(i+1)+';grid-column:2"></button>';
+    const hr = st + i;
+    h += '<div class="hl" style="grid-row:'+(i+1)+';grid-column:1">'+pad(hr)+'h</div>';
+    h += '<button class="tcell" aria-label="Ajouter à '+hr+'h" data-h="'+hr+'" style="grid-row:'+(i+1)+';grid-column:2"></button>';
   }
   bl.forEach((b,i) => {
-    h += '<button class="tblk '+bcls(b)+'" data-id="'+b.id+'" style="grid-row:'+(b.start-8+1)+' / span '+b.dur+';grid-column:2;animation-delay:'+(.3+i*.07).toFixed(2)+'s"><b>'+esc(b.title)+'</b><small>'+pad(b.start)+'h–'+pad((b.start+b.dur)%24)+'h · '+b.dur+' h</small></button>';
+    const rowStart = (b.start - st) + 1;
+    const isHalf = b.dur === 0.5;
+    const stylePos = isHalf
+      ? 'grid-row:'+Math.floor(rowStart)+' / span 1;height:50%;align-self:'+(b.start % 1 === 0.5 ? 'end' : 'start')+';'
+      : 'grid-row:'+rowStart+' / span '+b.dur+';';
+    h += '<button class="tblk '+bcls(b)+(isHalf ? ' half' : '')+'" data-id="'+b.id+'" style="'+stylePos+'grid-column:2;animation-delay:'+(.22+i*.06).toFixed(2)+'s"><b>'+esc(b.title)+'</b><small>'+fmtHourDec(b.start)+'–'+fmtHourDec(b.start+b.dur)+' · '+fmtDurDec(b.dur)+'</small></button>';
   });
-  return h+'</div>';
+  h += '</div>';
+  h += '<div class="btns" style="margin-top:18px"><button class="btn stop" id="sdResetDay"'+(bl.length ? '' : ' disabled')+'>Réinitialiser cette journée</button></div>';
+  return h;
 }
 function sdOpen(d, src){
   sdDay = d; sdFrom = rectOf(src);
@@ -2091,19 +2277,44 @@ $('#sd').addEventListener('click', e => { if(e.target.id === 'sd') sdClose(); })
 $('#sdx').onclick = sdClose;
 $('#sdb').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
+  if(b.id === 'sdResetDay'){
+    const dt = addDays(scMon, sdDay);
+    openSchedReset(sdDay, 'Vider '+DAYS5L[sdDay]+' '+dt.getDate()+' '+MONTHS_SC[dt.getMonth()]+' ?', 'Tous les créneaux de cette journée seront supprimés.');
+    return;
+  }
   if(b.dataset.id){ const x = sched.blocks.find(k => String(k.id) === b.dataset.id); if(x) openBlock({...x}); }
-  else if(b.dataset.h) openBlock({day:sdDay, start:+b.dataset.h, dur:1, title:'', color:'c0', isNew:true});
+  else if(b.dataset.h){
+    const hr = +b.dataset.h, wk = scWeekKey(scMon);
+    const hasTopHalf = scBlocksForWeek(scMon).some(k => k.day === sdDay && k.start === hr && k.dur === 0.5);
+    openBlock({week:wk, day:sdDay, start:hasTopHalf ? hr + 0.5 : hr, dur:1, title:'', color:'sc-phys', subj:null, isNew:true});
+  }
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape') e.__bkOpen = $('#bk').classList.contains('open') || $('#rs').classList.contains('open'); }, true);
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !e.__bkOpen) sdClose(); });
 addEventListener('resize', () => { if($('#sd').classList.contains('full')) sdBox(sdTarget()); });
-$('#sReset').onclick = () => openM('#rs');
-$('#rsNo').onclick = () => closeM('#rs');
-$('#rs').addEventListener('click', e => { if(e.target.id === 'rs') closeM('#rs'); });
+function openSchedReset(dayIdx, title, desc){
+  rsTargetDay = dayIdx;
+  $('#rsT').textContent = title;
+  $('#rsP').textContent = desc;
+  openM('#rs');
+}
+$('#sReset').onclick = () => openSchedReset(null, 'Tout supprimer ?', 'Tous les créneaux de cette semaine seront effacés.');
+$('#rsNo').onclick = () => { rsTargetDay = null; closeM('#rs'); };
+$('#rs').addEventListener('click', e => { if(e.target.id === 'rs'){ rsTargetDay = null; closeM('#rs'); } });
 $('#rsYes').onclick = () => {
-  sched.blocks = []; saveSched(); closeM('#rs'); renderSched(); toast('Emploi du temps réinitialisé');
+  const wk = scWeekKey(scMon), curWk = dkey(mondayOf(new Date()));
+  if(rsTargetDay !== null){
+    sched.blocks = sched.blocks.filter(b => !((b.week || curWk) === wk && b.day === rsTargetDay));
+    saveSched(); closeM('#rs'); renderSched();
+    toast('Journée réinitialisée');
+  } else {
+    sched.blocks = sched.blocks.filter(b => (b.week || curWk) !== wk);
+    saveSched(); closeM('#rs'); renderSched();
+    toast("Emploi du temps réinitialisé");
+  }
+  rsTargetDay = null;
 };
-document.addEventListener('keydown', e => { if(e.key === 'Escape') closeM('#rs'); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ rsTargetDay = null; closeM('#rs'); } });
 
 /* ---------- Thèmes : Chalk / Hotspur Red /   Midnight Sapphire / Dark Emerald / Granite (changement animé) ---------- */
 (function(){
